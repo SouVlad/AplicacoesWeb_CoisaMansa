@@ -3,7 +3,7 @@ import prisma from "../prisma.js";
 
 export async function listEvents(req, res) {
   try {
-    const isAdmin = req.user?.role === "ADMIN" || req.user?.superAdmin === true;
+    const isAdmin = req.user?.role === "ADMIN" || req.user?.role === "OWNER";
     const where = isAdmin ? {} : { isPublic: true };
 
     const events = await prisma.event.findMany({
@@ -23,7 +23,7 @@ export async function getEvent(req, res) {
     const ev = await prisma.event.findUnique({ where: { id } });
     if (!ev) return res.status(404).json({ error: "Evento não encontrado" });
 
-    const isAdmin = req.user?.role === "ADMIN" || req.user?.superAdmin === true;
+    const isAdmin = req.user?.role === "ADMIN" || req.user?.role === "OWNER";
     if (!ev.isPublic && !isAdmin) return res.status(403).json({ error: "Acesso negado" });
 
     res.json(ev);
@@ -50,7 +50,7 @@ export async function createEvent(req, res) {
         startsAt: starts,
         endsAt: ends,
         isPublic: isPublic ?? true,
-        createdById: req.user.userId,
+        createdById: req.user.id,
       },
     });
     res.status(201).json(ev);

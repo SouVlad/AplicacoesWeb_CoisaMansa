@@ -49,8 +49,12 @@ export const Header: React.FC = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2">
-            <div className="w-10 h-10 bg-coisa-white rounded-full flex items-center justify-center">
-              <span className="text-coisa-accent font-bold text-sm">CM</span>
+            <div className="w-10 h-10 rounded-full overflow-hidden bg-coisa-white flex items-center justify-center">
+              <img 
+                src="/logo.png" 
+                alt="Coisa Mansa" 
+                className="w-full h-full object-cover"
+              />
             </div>
             <span className="text-coisa-white font-bold text-lg hidden sm:block">
               Coisa Mansa
@@ -138,12 +142,13 @@ export const Header: React.FC = () => {
                     >
                       Meu Perfil
                     </Link>
-                    {user?.role === 'admin' && (
+                    {(user?.role === 'ADMIN' || user?.role === 'OWNER') && (
                       <Link
                         to="/admin"
                         className="block px-4 py-3 text-sm text-coisa-white hover:text-coisa-accent hover:bg-coisa-accent/5 transition-colors duration-200"
+                        onClick={() => setIsUserMenuOpen(false)}
                       >
-                        Painel Admin
+                        Painel de Administração
                       </Link>
                     )}
                     <hr className="border-coisa-accent/20" />
@@ -230,13 +235,13 @@ export const Header: React.FC = () => {
                   >
                     Meu Perfil
                   </Link>
-                  {user?.role === 'admin' && (
+                  {(user?.role === 'ADMIN' || user?.role === 'OWNER') && (
                     <Link
                       to="/admin"
                       className="block px-3 py-2 text-base text-coisa-white hover:text-coisa-accent hover:bg-coisa-accent/5 transition-colors duration-200"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
-                      Painel Admin
+                      Painel de Administração
                     </Link>
                   )}
                   <button

@@ -1,6 +1,11 @@
 import nodemailer from "nodemailer";
 import { google } from "googleapis";
 import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 dotenv.config();
 
@@ -61,9 +66,36 @@ Lembrete: o concerto "${concert.title}" será em ${formattedDate} no ${concert.l
 Até lá,
 Coisa Mansa`;
 
-  const htmlBody = `<p>Olá <strong>${user.username}</strong>,</p>
-<p>Lembrete: o concerto "<strong>${concert.title}</strong>" será em <strong>${formattedDate}</strong> no <strong>${concert.location}</strong>.</p>
-<p>Até lá,<br><em>Coisa Mansa</em></p>`;
+  const htmlBody = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+    .email-container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .logo { text-align: center; margin-bottom: 30px; }
+    .logo img { max-width: 200px; height: auto; }
+    .content { background-color: #f9f9f9; padding: 20px; border-radius: 8px; }
+    .footer { text-align: center; margin-top: 30px; color: #666; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="email-container">
+    <div class="logo">
+      <img src="cid:logo" alt="Coisa Mansa">
+    </div>
+    <div class="content">
+      <p>Olá <strong>${user.username}</strong>,</p>
+      <p>Lembrete: o concerto "<strong>${concert.title}</strong>" será em <strong>${formattedDate}</strong> no <strong>${concert.location}</strong>.</p>
+      <p>Até lá!</p>
+    </div>
+    <div class="footer">
+      <p>Coisa Mansa - Associação Cultural</p>
+    </div>
+  </div>
+</body>
+</html>`;
 
   const mailOptions = {
     from: `"Coisa Mansa" <${process.env.MAIL_USER}>`,
@@ -71,6 +103,13 @@ Coisa Mansa`;
     subject,
     text: textBody,
     html: htmlBody,
+    attachments: [
+      {
+        filename: 'logo.png',
+        path: path.join(__dirname, '../../uploads/logo.png'),
+        cid: 'logo' // mesmo cid usado no src="cid:logo" no HTML
+      }
+    ]
   };
 
   try {

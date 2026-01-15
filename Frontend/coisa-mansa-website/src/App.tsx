@@ -10,19 +10,32 @@ import { GalleryPage } from '@/pages/public/GalleryPage';
 import { MerchPage } from '@/pages/public/MerchPage';
 import { ContactPage } from '@/pages/public/ContactPage';
 import { LoginPage } from '@/pages/public/LoginPage';
+import { RegisterPage } from '@/pages/public/RegisterPage';
 
 // Admin Pages
 import { AdminDashboard } from '@/pages/admin/AdminDashboard';
+import { AdminEventsPage } from '@/pages/admin/AdminEventsPage';
+import { AdminGalleryPage } from '@/pages/admin/AdminGalleryPage';
+import { AdminMerchPage } from '@/pages/admin/AdminMerchPage';
+import { AdminNewsPage } from '@/pages/admin/AdminNewsPage';
+import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
 
 // Protected Route Component
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, isAdmin, isLoading } = useAuth();
   
+  // Wait for auth check to complete
+  if (isLoading) {
+    return <div className="flex items-center justify-center min-h-screen">A carregar...</div>;
+  }
+  
+  // Redirect to login if not authenticated
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
   
-  if (user?.role !== 'admin') {
+  // Redirect to home if authenticated but not admin
+  if (!isAdmin) {
     return <Navigate to="/" replace />;
   }
   
@@ -40,6 +53,7 @@ function App() {
       <Route path="/merch" element={<MerchPage />} />
       <Route path="/contactos" element={<ContactPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
       
       {/* Protected Admin Routes */}
       <Route 
@@ -47,6 +61,46 @@ function App() {
         element={
           <ProtectedRoute>
             <AdminDashboard />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/admin/agenda" 
+        element={
+          <ProtectedRoute>
+            <AdminEventsPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/admin/galeria" 
+        element={
+          <ProtectedRoute>
+            <AdminGalleryPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/admin/merch" 
+        element={
+          <ProtectedRoute>
+            <AdminMerchPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/admin/noticias" 
+        element={
+          <ProtectedRoute>
+            <AdminNewsPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/admin/utilizadores" 
+        element={
+          <ProtectedRoute>
+            <AdminUsersPage />
           </ProtectedRoute>
         } 
       />
