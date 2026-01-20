@@ -89,7 +89,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     logout,
     isLoading,
     isAuthenticated: !!user,
-    isAdmin: user?.role === 'ADMIN' || user?.superAdmin === true,
+    isAdmin: user?.role === 'ADMIN' || user?.role === 'OWNER' || user?.superAdmin === true,
   };
 
   return (

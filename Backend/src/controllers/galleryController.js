@@ -9,10 +9,23 @@ const __dirname = path.dirname(__filename);
 
 /**
  * Listar todas as imagens da galeria (público)
+ * Suporta filtros: ?category=2024 ou ?year=2024
  */
 export async function listGalleryImages(req, res) {
   try {
+    const { category, year } = req.query;
+    
+    // Construir filtro dinâmico
+    const where = {};
+    if (category) {
+      where.category = category;
+    }
+    if (year) {
+      where.year = parseInt(year);
+    }
+
     const images = await prisma.galleryImage.findMany({
+      where,
       orderBy: { createdAt: "desc" },
       include: {
         uploadedBy: {
@@ -79,7 +92,7 @@ export async function uploadGalleryImage(req, res) {
       return res.status(400).json({ error: "Nenhum arquivo foi enviado." });
     }
 
-    const { title, description } = req.body;
+    const { title, description, category, year } = req.body;
 
     if (!title) {
       // Se não houver título, remover o arquivo
@@ -92,6 +105,8 @@ export async function uploadGalleryImage(req, res) {
       data: {
         title,
         description: description || null,
+        category: category || null,
+        year: year ? parseInt(year) : null,
         filename: req.file.filename,
         mimetype: req.file.mimetype,
         size: req.file.size,
@@ -128,7 +143,7 @@ export async function uploadGalleryImage(req, res) {
 export async function updateGalleryImage(req, res) {
   try {
     const id = Number(req.params.id);
-    const { title, description } = req.body;
+    const { title, description, category, year } = req.body;
 
     const existingImage = await prisma.galleryImage.findUnique({
       where: { id },
@@ -143,6 +158,8 @@ export async function updateGalleryImage(req, res) {
       data: {
         title: title || existingImage.title,
         description: description !== undefined ? description : existingImage.description,
+        category: category !== undefined ? category : existingImage.category,
+        year: year !== undefined ? (year ? parseInt(year) : null) : existingImage.year,
       },
       include: {
         uploadedBy: {
@@ -191,5 +208,49 @@ export async function deleteGalleryImage(req, res) {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Erro ao remover imagem." });
+  }
+}
+
+/**
+ * Obter todas as categorias e anos disponíveis
+ */
+export async function getGalleryCategories(req, res) {
+  try {
+    // Buscar todas categorias únicas
+    const categories = await prisma.galleryImage.findMany({
+      where: {
+        category: {
+          not: null
+        }
+      },
+      select: {
+        category: true,
+      },
+      distinct: ['category'],
+    });
+
+    // Buscar todos anos únicos
+    const years = await prisma.galleryImage.findMany({
+      where: {
+        year: {
+          not: null
+        }
+      },
+      select: {
+        year: true,
+      },
+      distinct: ['year'],
+      orderBy: {
+        year: 'desc'
+      }
+    });
+
+    res.json({
+      categories: categories.map(c => c.category).filter(Boolean),
+      years: years.map(y => y.year).filter(Boolean),
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Erro ao obter categorias." });
   }
 }

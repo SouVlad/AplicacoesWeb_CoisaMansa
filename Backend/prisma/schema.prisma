@@ -101,6 +101,8 @@ model GalleryImage {
   filename    String   @unique
   mimetype    String
   size        Int      // em bytes
+  category    String?  // Ex: "2023", "2024", "Concertos", "Estúdio", etc.
+  year        Int?     // Ano específico para facilitar filtros
   uploadedById Int
   uploadedBy  User     @relation(fields: [uploadedById], references: [id])
   createdAt   DateTime @default(now())

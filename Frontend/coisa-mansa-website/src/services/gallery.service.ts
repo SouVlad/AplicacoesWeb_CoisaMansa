@@ -13,6 +13,8 @@ export interface GalleryImage {
   url: string;
   mimetype: string;
   size: number;
+  category?: string;
+  year?: number;
   uploadedById: number;
   uploadedBy: {
     id: number;
@@ -25,14 +27,27 @@ export interface GalleryImage {
 export interface CreateGalleryImageData {
   title: string;
   description?: string;
+  category?: string;
+  year?: number;
+}
+
+export interface GalleryCategories {
+  categories: string[];
+  years: number[];
 }
 
 class GalleryService {
   /**
    * Lista todas as imagens da galeria
+   * Pode filtrar por categoria ou ano: ?category=2024 ou ?year=2024
    */
-  async getAll(): Promise<GalleryImage[]> {
-    return api.get<GalleryImage[]>('/gallery');
+  async getAll(filters?: { category?: string; year?: number }): Promise<GalleryImage[]> {
+    const params = new URLSearchParams();
+    if (filters?.category) params.append('category', filters.category);
+    if (filters?.year) params.append('year', filters.year.toString());
+    
+    const queryString = params.toString();
+    return api.get<GalleryImage[]>(`/gallery${queryString ? `?${queryString}` : ''}`);
   }
 
   /**
@@ -40,6 +55,13 @@ class GalleryService {
    */
   async getById(id: number): Promise<GalleryImage> {
     return api.get<GalleryImage>(`/gallery/${id}`);
+  }
+
+  /**
+   * Obtém todas as categorias e anos disponíveis
+   */
+  async getCategories(): Promise<GalleryCategories> {
+    return api.get<GalleryCategories>('/gallery/categories');
   }
 
   /**
@@ -52,6 +74,14 @@ class GalleryService {
     
     if (data.description) {
       formData.append('description', data.description);
+    }
+    
+    if (data.category) {
+      formData.append('category', data.category);
+    }
+    
+    if (data.year) {
+      formData.append('year', data.year.toString());
     }
     
     return api.upload<GalleryImage>('/gallery', formData);

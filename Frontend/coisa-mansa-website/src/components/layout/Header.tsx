@@ -130,7 +130,7 @@ export const Header: React.FC = () => {
                   className="flex items-center space-x-2 text-coisa-white hover:text-coisa-accent transition-colors duration-200"
                 >
                   <User className="w-5 h-5" />
-                  <span className="text-sm">{user?.name}</span>
+                  <span className="text-sm">{user?.username}</span>
                   <ChevronDown className="w-4 h-4" />
                 </button>
                 
@@ -163,12 +163,21 @@ export const Header: React.FC = () => {
                 )}
               </div>
             ) : (
-              <Link
-                to="/login"
-                className="text-coisa-white hover:text-coisa-accent transition-colors duration-200"
-              >
-                Entrar
-              </Link>
+              <div className="flex items-center space-x-2">
+                <Link
+                  to="/login"
+                  className="text-coisa-white hover:text-coisa-accent transition-colors duration-200"
+                >
+                  Entrar
+                </Link>
+                <span className="text-coisa-gray">|</span>
+                <Link
+                  to="/register"
+                  className="text-coisa-white hover:text-coisa-accent transition-colors duration-200"
+                >
+                  Registar
+                </Link>
+              </div>
             )}
           </div>
 
@@ -226,7 +235,7 @@ export const Header: React.FC = () => {
               {isAuthenticated ? (
                 <div className="space-y-1">
                   <div className="px-3 py-2 text-sm text-coisa-gray">
-                    Olá, {user?.name}
+                    Olá, {user?.username}
                   </div>
                   <Link
                     to="/perfil"
@@ -256,13 +265,22 @@ export const Header: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <Link
-                  to="/login"
-                  className="block px-3 py-2 text-base text-coisa-white hover:text-coisa-accent hover:bg-coisa-accent/5 transition-colors duration-200"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  Entrar
-                </Link>
+                <div className="space-y-1">
+                  <Link
+                    to="/login"
+                    className="block px-3 py-2 text-base text-coisa-white hover:text-coisa-accent hover:bg-coisa-accent/5 transition-colors duration-200"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Entrar
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="block px-3 py-2 text-base text-coisa-white hover:text-coisa-accent hover:bg-coisa-accent/5 transition-colors duration-200"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Registar
+                  </Link>
+                </div>
               )}
             </div>
           </div>
